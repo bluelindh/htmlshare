@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>임플란트 주간동향 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@500;600;700&display=swap">
+<style>
+/* Layout: 평면 관리자 대시보드. 좌측 짙은 남색 사이드바, 청록-파랑 상단 띠, 흰 카드, 상태별 색 */
+:root{
+  --bg:#eef2f7; --card:#ffffff; --fg:#1d2740; --muted:#5d6b86; --line:#e1e7f0;
+  --side:#1f2a44; --side-fg:#c5cee3; --side-on:#2d3b5f;
+  --band1:#14b8a6; --band2:#3b82f6; --accent:#3b82f6;
+  --c-dentium:#3b82f6; --c-dio:#f59e0b; --c-pos:#14b8a6; --c-neg:#e5484d;
+  --s-un:#d97706; --s-none:#64748b; --s-out:#7c5cd6; --s-ok:#16a34a; --s-mis:#e5484d; --s-cmp:#0891b2;
+  --s-un-bg:#fdf1dc; --s-none-bg:#e8edf4; --s-out-bg:#ece7fb; --s-ok-bg:#dcf4e4; --s-mis-bg:#fde4e5; --s-cmp-bg:#d9f1f6;
+  --shadow:0 1px 2px rgba(31,42,68,.06),0 4px 14px rgba(31,42,68,.06);
+  --font:'Noto Sans KR','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --num:'Inter','Noto Sans KR',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121a2c; --card:#1b2640; --fg:#e8edf8; --muted:#9aa8c4; --line:#2b3857;
+  --side:#0e1524; --side-fg:#a9b6d3; --side-on:#1d2a47; --band1:#0f8f82; --band2:#2a5fc4; --accent:#6ea2ff;
+  --c-dentium:#6ea2ff; --c-dio:#f6b042; --c-pos:#2dd4bf; --c-neg:#ff7a7f;
+  --s-un:#f4b45a; --s-none:#9db0cc; --s-out:#b29cff; --s-ok:#5fd68a; --s-mis:#ff8c90; --s-cmp:#5cd3e8;
+  --s-un-bg:#3b2f17; --s-none-bg:#27324b; --s-out-bg:#2e2850; --s-ok-bg:#1b3a2a; --s-mis-bg:#41222a; --s-cmp-bg:#173a44;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a2c; --card:#1b2640; --fg:#e8edf8; --muted:#9aa8c4; --line:#2b3857;
+  --side:#0e1524; --side-fg:#a9b6d3; --side-on:#1d2a47; --band1:#0f8f82; --band2:#2a5fc4; --accent:#6ea2ff;
+  --c-dentium:#6ea2ff; --c-dio:#f6b042; --c-pos:#2dd4bf; --c-neg:#ff7a7f;
+  --s-un:#f4b45a; --s-none:#9db0cc; --s-out:#b29cff; --s-ok:#5fd68a; --s-mis:#ff8c90; --s-cmp:#5cd3e8;
+  --s-un-bg:#3b2f17; --s-none-bg:#27324b; --s-out-bg:#2e2850; --s-ok-bg:#1b3a2a; --s-mis-bg:#41222a; --s-cmp-bg:#173a44;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-fg);padding:20px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:15px;padding:0 8px}
+.brand i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--band1),var(--band2));display:grid;place-items:center;font-style:normal;font-family:var(--num);font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:var(--side-fg);display:flex;align-items:center;gap:10px}
+.nav button svg{width:18px;height:18px;flex:none}
+.nav button:hover{background:var(--side-on)}
+.nav button[aria-current="page"]{background:var(--side-on);color:#fff;box-shadow:inset 3px 0 0 var(--band1)}
+.side small{margin-top:auto;padding:0 8px;line-height:1.5;font-size:12px;opacity:.85}
+.main{min-width:0}
+.band{background:linear-gradient(100deg,var(--band1),var(--band2));color:#fff;padding:22px max(16px,3vw) 78px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.band h1{margin:0;font-size:22px;line-height:1.3;font-weight:700}
+.band p{margin:4px 0 0;opacity:.92;font-size:13px}
+.band .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.draft{background:#fff;color:#b45309;font-weight:700;border-radius:999px;padding:6px 14px;font-size:13px}
+.theme{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px}
+.theme:hover{background:rgba(255,255,255,.3)}
+.content{padding:0 max(16px,3vw) 40px;margin-top:-58px;display:flex;flex-direction:column;gap:18px}
+.view[hidden]{display:none!important}
+.view{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px;min-width:0}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:700}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+.grid{display:grid;gap:18px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{border:0;text-align:left;border-radius:12px;padding:16px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:92px}
+.kpi:hover{filter:brightness(1.06)}
+.kpi b{display:block;font-family:var(--num);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;opacity:.95}
+.kpi.k0{background:#3b82f6}.kpi.k1{background:#d97706}.kpi.k2{background:#64748b}.kpi.k3{background:#7c5cd6}.kpi.k4{background:#16a34a}
+.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.two-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.donutwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:168px;height:168px;flex:none}
+.donut circle{fill:none;stroke-width:5.2;cursor:pointer;transition:stroke-width .15s}
+.donut circle:hover,.donut circle.on{stroke-width:7}
+.donut text{fill:var(--fg);font-family:var(--num);text-anchor:middle}
+.legend{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}
+.legend button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 6px;border-radius:6px;text-align:left;width:100%}
+.legend button:hover,.legend button.on{background:var(--bg)}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend em{margin-left:auto;font-style:normal;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+.legend .zero{opacity:.5}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.un{background:var(--s-un-bg);color:var(--s-un)}.pill.none{background:var(--s-none-bg);color:var(--s-none)}.pill.out{background:var(--s-out-bg);color:var(--s-out)}
+.pill.ok{background:var(--s-ok-bg);color:var(--s-ok)}.pill.mis{background:var(--s-mis-bg);color:var(--s-mis)}.pill.cmp{background:var(--s-cmp-bg);color:var(--s-cmp)}
+.pill.new{background:var(--accent);color:#fff}
+.tl{overflow-x:auto}
+.tl svg{display:block;min-width:700px;width:100%;height:auto}
+.tl text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.tl .ev{cursor:pointer}
+.tl .ev:hover circle,.tl .ev:focus circle{stroke:var(--fg);stroke-width:2}
+.newcards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.ncard{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px}
+.ncard:hover{border-color:var(--accent)}
+.ncard h3{margin:0;font-size:14px}
+.ncard p{margin:0;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card);border:0;padding:6px 14px;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.readout{min-height:22px;font-size:13px;color:var(--muted);margin:2px 0 10px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 84px;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;width:100%}
+.bar .track{height:26px;background:var(--bg);border-radius:6px;position:relative}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .35s}
+.bar b{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.bar:hover .track,.bar:focus-visible .track{box-shadow:0 0 0 2px var(--accent)}
+.gr{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:13px;border:0;background:none;padding:0;text-align:left;width:100%}
+.gr .track{height:22px;position:relative;background:var(--bg);border-radius:4px}
+.gr .zero{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.6}
+.gr .fill{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.gr b{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.gr:hover .track{box-shadow:0 0 0 2px var(--accent)}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.callout{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.callout b{font-family:var(--num);font-size:20px;color:var(--c-neg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.search{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 12px;min-width:200px;font:inherit}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus{background:var(--bg)}
+td.num{font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srcs a{margin-right:6px;font-family:var(--num);font-weight:600;text-decoration:none}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.src{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.src b{font-family:var(--num);color:var(--accent)}
+.src a{overflow-wrap:anywhere;font-size:12.5px}
+.src small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.limits li{margin:6px 0}
+.ov{position:fixed;inset:0;background:rgba(10,16,30,.5);display:flex;justify-content:flex-end;z-index:50}
+.ov[hidden]{display:none!important}
+.panel{background:var(--card);width:min(440px,100%);height:100%;overflow:auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px 20px;padding-top:calc(20px + env(safe-area-inset-top,0px));box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.panel h3{margin:8px 0 12px;font-size:17px;line-height:1.4}
+.panel dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 12px;margin:0}
+.panel dt{color:var(--muted);font-size:12.5px}
+.panel dd{margin:0;overflow-wrap:anywhere}
+.close{float:right;background:var(--bg);border:0;border-radius:8px;padding:6px 12px}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:8px;padding:10px 12px;overflow-x:auto}
+  .side small,.brand span{display:none}
+  .nav{flex-direction:row}.nav button{white-space:nowrap;padding:8px 12px}
+  .two,.two-b{grid-template-columns:minmax(0,1fr)}
+  .gr{grid-template-columns:110px minmax(0,1fr) 56px}
+  .src{grid-template-columns:40px minmax(0,1fr)}.src small{grid-column:2;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>:root{color-scheme:light}body{margin:0}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i>IM</i><span>임플란트 동향</span></div>
+    <nav class="nav" id="nav" aria-label="화면 이동"></nav>
+    <small>조사 기간 11-25 ~ 12-02<br>확인일 2026-12-02<br>3c-research 기준</small>
+  </aside>
+  <div class="main">
+    <header class="band">
+      <div>
+        <h1>국내 치과용 임플란트 시장·경쟁사 주간 동향</h1>
+        <p>조사 기간 2026-11-25 ~ 12-02 · 확인일 2026-12-02 · 대상: 오스템임플란트·덴티움·디오·메가젠임플란트</p>
+      </div>
+      <div class="right"><span class="draft">사람 확인 전 초안</span><button class="theme" id="theme" type="button">화면 모드 전환</button></div>
+    </header>
+    <main class="content">
+      <section class="view" id="v-overview">
+        <div class="grid kpis" id="kpis"></div>
+        <div class="grid two">
+          <div class="card"><h2>확인 상태별 항목</h2><p class="sub">조각이나 범례를 누르면 해당 항목 목록으로 이동합니다.</p><div class="donutwrap"><svg class="donut" id="donut" viewBox="0 0 42 42" role="img" aria-label="확인 상태별 항목 수 도넛 차트"></svg><div class="legend" id="legend"></div></div></div>
+          <div class="card"><h2>지난주 보고와 달라진 점</h2><p class="sub">기간 내 새로 나온 내용입니다. 둘 다 출처 1곳이라 「미확인」입니다.</p><div class="newcards" id="newcards"></div>
+          <p class="note">비교 기준: 이전 주간동향 파일이 없어 12/2자 임플란트 3C 조사결과(연결실행)를 지난주 보고로 보았습니다. 기간 내 새 자료를 찾지 못한 항목은 목록에서 「기간 내 자료 못 찾음」으로 확인할 수 있습니다.</p></div>
+        </div>
+        <div class="card"><h2>보도 시점 타임라인</h2><p class="sub">음영이 이번 조사 기간(11-25~12-02)입니다. 점을 누르면 상세가 열립니다.</p><div class="tl" id="tl"></div></div>
+      </section>
+
+      <section class="view" id="v-compare" hidden>
+        <div class="card"><h2>덴티움 · 디오 3분기 실적 비교</h2><p class="sub">전부 「기간 밖 참고」입니다. 보도일이 조사 기간보다 앞서고, 기업 수치는 기사 기준(공시 원문 미열람)입니다. 덴티움은 회계 검토 전 잠정치입니다.</p>
+          <div class="tools"><div class="seg" id="segP" role="group" aria-label="기간"><button type="button" data-v="q3" aria-pressed="true">3분기</button><button type="button" data-v="cum" aria-pressed="false">1~3분기 누적</button></div>
+          <div class="seg" id="segM" role="group" aria-label="지표"><button type="button" data-v="rev" aria-pressed="true">매출</button><button type="button" data-v="op" aria-pressed="false">영업이익</button></div></div>
+          <div class="readout" id="readout" aria-live="polite">막대에 마우스를 올리거나 선택하면 값이 표시됩니다.</div>
+          <div class="bars" id="bars"></div>
+          <p class="note">단위: 억 원. 값은 기사에 나온 연결 기준 수치입니다.</p></div>
+        <div class="grid two-b">
+          <div class="card"><h2>전년 동기 대비 증감률</h2><p class="sub">중앙선이 0%입니다. 단위 %.</p><div class="bars" id="growth"></div></div>
+          <div class="card"><h2>덴티움 3분기 당기순손익</h2><p class="sub">영업이익은 늘었지만 당기순이익은 적자로 돌아섰습니다(기사 기준 잠정).</p>
+            <div class="callout"><b>-80억 원</b><span>당기순손실 79억 5,800만 원, 전년 동기 39억 원 흑자에서 적자 전환<br><small>기준일 2026년 3분기 · 기사 2026-11-10·11-11 · 출처 W3, W4</small></span></div>
+            <p class="note">같은 기사에서 1~3분기 누적 당기순이익은 230억 원(+7.6%)으로 흑자입니다.</p>
+            <p class="note">디오 3분기 영업이익률은 W5에서 5.4%, W6에서 약 5.5%로 표기가 다릅니다(21억 ÷ 383억 ≈ 5.48%).</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-items" hidden>
+        <div class="card"><h2>전체 항목 (12개)</h2><p class="sub">행을 누르면 값, 기준일, 출처가 열립니다.</p>
+          <div class="tools"><div class="chips" id="chipsS" role="group" aria-label="확인 상태"></div></div>
+          <div class="tools"><div class="chips" id="chipsC" role="group" aria-label="구분"></div><input class="search" id="q" type="search" placeholder="항목·기업 검색" aria-label="항목 검색"></div>
+          <div class="tablewrap"><table><thead><tr><th>#</th><th>기업·구분</th><th>항목</th><th>기준일</th><th>확인 상태</th><th>출처</th></tr></thead><tbody id="tb"></tbody></table></div>
+          <div class="empty" id="none" hidden>조건에 맞는 항목이 없습니다.</div></div>
+      </section>
+
+      <section class="view" id="v-sources" hidden>
+        <div class="card"><h2>출처 목록</h2><p class="sub">모든 수치에는 출처 ID와 기준일이 있습니다. 확인일은 전부 2026-12-02입니다.</p><div id="srcs"></div></div>
+        <div class="card"><h2>한계</h2><ul class="limits">
+          <li>공시(DART) 원문을 열람하지 못해 모든 기업 수치는 언론 기사 기준입니다. 원문 대조 전에는 「확인」으로 올리지 않았습니다.</li>
+          <li>이번 주 기간 안에 게재된 확인 가능한 기사는 2건(W1, W2)뿐이었습니다. 「자료 못 찾음」은 「없음」이 아니라 검색으로 찾지 못했다는 뜻입니다.</li>
+          <li>오스템임플란트는 2026년 3분기 실적과 이번 주 소식을 찾지 못했습니다.</li>
+          <li>사실과 AI 해석을 나누기 위해 이 초안에는 해석을 넣지 않았습니다.</li></ul></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="ov" id="ov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt" id="panel"></div></div>
+
+<script>
+(function(){
+var ST=[
+ {k:'확인',cls:'ok',v:'--s-ok'},{k:'미확인',cls:'un',v:'--s-un'},{k:'일부 불일치',cls:'mis',v:'--s-mis'},
+ {k:'비교 불가',cls:'cmp',v:'--s-cmp'},{k:'자료 못 찾음',cls:'none',v:'--s-none'},{k:'기간 밖 참고',cls:'out',v:'--s-out'}];
+var SCOPE={in:'기간 내 신규',none:'기간 내 자료 못 찾음',out:'기간 밖 참고'};
+var SRC=[
+ ['W1','뉴스탭 「디오 ‘프리즘엑스’, 유럽·호주 인증 획득… 글로벌 시장 공략 가속」','https://www.newstap.co.kr/news/articleView.html?idxno=338747','2026-12-01'],
+ ['W2','KMJ 「[마이스] 임플란트부터 AI·디지털 치과 기술까지…‘KDX 2026’ 12월 11일 개막」','https://www.kmjournal.net/news/articleView.html?idxno=14435','2026-12-01'],
+ ['W3','마이데일리 「덴티움, 3분기 영업익 159억원…전년比 27.6% ↑」','https://www.mydaily.co.kr/page/view/2026111016434313081','2026-11-10'],
+ ['W4','비건뉴스 「덴티움 3분기 매출 783억…영업익 늘고 순손실」','https://www.vegannews.co.kr/news/article.html?no=403291','2026-11-11'],
+ ['W5','핀포인트뉴스 「디오, 중국 매출 34% 감소에 3분기 부진…해외 유통망 재정비가 변수」','https://www.pinpointnews.co.kr/news/articleView.html?idxno=506678','2026-11-22'],
+ ['W6','뉴스플릭스 「디오, 3분기 누적 매출 1246억원·영업이익 106억원…해외시장 성장세 지속」','https://www.newsflix.co.kr/news/articleView.html?idxno=33145','2026-11-17'],
+ ['W7','치의신보 「메가젠, YESDEX 2026 역대 최대 규모 부스 참가」','https://www.dailydental.co.kr/news/article.html?no=139733','2026-11-19']];
+var SRCMAP={};SRC.forEach(function(s){SRCMAP[s[0]]=s;});
+var NA='2026-11-25 ~ 12-02 (조사 기간)';
+var IT=[
+ {id:1,co:'디오',scope:'in',item:'신제품 임플란트 「프리즘엑스(PrismX)」 해외 인증',val:'유럽 MDR 인증(2026년 9월), 호주 인증(2026년 11월) 확보. 2027년 포르투갈·이탈리아·튀르키예 등으로 출시 확대 계획. 8도 모스테이퍼 구조, 연질골용(SN)·경질골용(HN) 2종.',date:'2026-12-01',st:'미확인',src:['W1'],note:'출처 1곳. 호주 인증의 정식 명칭·발급 기관은 기사에 없음. 지난주 보고에 없던 내용.',wk:'신규'},
+ {id:2,co:'시장',scope:'in',item:'KDX 2026 (Korea International Dental Exhibition & Conference) 개최 예정',val:'2026-12-11~13, 서울 코엑스 D홀. 임플란트가 전시 품목, 학술 프로그램에 임플란트학 포함.',date:'2026-12-01',st:'미확인',src:['W2'],note:'출처 1곳. 지난주 보고에 없던 내용.',wk:'신규'},
+ {id:3,co:'오스템',scope:'none',item:'오스템임플란트 2026년 3분기 실적',val:'기간 내 확인 가능한 자료를 찾지 못함',date:NA,st:'자료 못 찾음',src:[],note:'지난주 보고도 「찾지 못함」. 검색에 나온 오스템 3분기 기사는 과거 연도 실적으로 보여 사용하지 않음.',wk:'동일'},
+ {id:4,co:'시장',scope:'none',item:'국내 임플란트 시장 규모·사별 점유율 (최근 2년)',val:'공개 자료를 찾지 못함',date:NA,st:'자료 못 찾음',src:[],note:'지난주와 동일.',wk:'동일'},
+ {id:5,co:'제도',scope:'none',item:'무치악 65세 이상 임플란트 건강보험 시행 시점',val:'기간 내 신규 고시·확정 보도를 찾지 못함',date:NA,st:'자료 못 찾음',src:[],note:'지난주 보고의 「일부 불일치(2027년 상반기 vs 2027년 1월)」가 그대로 유효.',wk:'동일'},
+ {id:6,co:'덴티움·메가젠',scope:'none',item:'덴티움·메가젠임플란트 기간 내 신규 동향',val:'기간 내 게재된 신규 보도를 찾지 못함',date:NA,st:'자료 못 찾음',src:[],note:'아래 기간 밖 참고 보도는 모두 기간 이전 게재.',wk:'동일'},
+ {id:7,co:'덴티움',scope:'out',item:'2026년 3분기 연결 실적(잠정)',val:'매출 783억 원(782억 7,900만 원, 전년 동기 +0.1%, 직전 분기 -12.4%), 영업이익 159억 원(+27.6%), 당기순손실 약 80억 원(79억 5,800만 원, 적자 전환)',date:'2026년 3분기 (기사 2026-11-10·11-11)',st:'기간 밖 참고',src:['W3','W4'],note:'W3·W4는 같은 잠정실적 공시를 전하므로 1곳으로 셈. W3는 매출 증감을 「증가」, W4는 방향 미표기. 잠정치라 확정과 다를 수 있음.',wk:'신규(참고)'},
+ {id:8,co:'덴티움',scope:'out',item:'2026년 1~3분기 누적',val:'매출 2,390억 원(+0.7%), 영업이익 465억 원(+23.6%), 당기순이익 230억 원(+7.6%)',date:'2026년 1~3분기 (기사 2026-11-10·11-11)',st:'기간 밖 참고',src:['W3','W4'],note:'지난주 보고의 상반기 임플란트 매출(-14.0%)과 지표·기간이 달라 비교하지 않음.',wk:'신규(참고)'},
+ {id:9,co:'디오',scope:'out',item:'2026년 3분기 연결 실적',val:'매출 383억 원(전년 동기 -8%), 영업이익 21억 원(-50%), 영업이익률 5.4%',date:'2026년 3분기 (기사 2026-11-22)',st:'기간 밖 참고',src:['W5'],note:'영업이익률은 W6에서 약 5.5%로 표기(21억 ÷ 383억 ≈ 5.48%, 반올림 차이로 보임).',wk:'신규(참고)'},
+ {id:10,co:'디오',scope:'out',item:'3분기 중국 매출',val:'67억 원, 전년 동기 -34%',date:'2026년 3분기 (기사 2026-11-22)',st:'기간 밖 참고',src:['W5'],note:'출처 1곳.',wk:'신규(참고)'},
+ {id:11,co:'디오',scope:'out',item:'2026년 1~3분기 누적',val:'매출 1,246억 원(+6.2%), 영업이익 106억 원(+22.3%). 3분기 단독 매출 383억 원·영업이익 21억 원(영업이익률 약 5.5%)',date:'2026년 1~3분기 (기사 2026-11-17, 공시일 11-16)',st:'기간 밖 참고',src:['W6'],note:'W5와 같은 공시(2026-11-16)를 인용했을 가능성이 있어 교차 확인으로 세지 않음.',wk:'신규(참고)'},
+ {id:12,co:'메가젠',scope:'out',item:'YESDEX 2026 참가',val:'역대 최대 규모 부스. 임플란트·디지털·레이저·진료환경 솔루션 전시, 온라인 쇼핑몰 「iMDENTal」 출시. 행사 2026-11-21~22, 경주 HICO.',date:'기사 2026-11-19',st:'기간 밖 참고',src:['W7'],note:'출처 1곳.',wk:'신규(참고)'}
+];
+var EV=[{d:'2026-11-10',t:'덴티움 3Q',id:7,lane:0},{d:'2026-11-17',t:'디오 누적',id:11,lane:1},{d:'2026-11-19',t:'메가젠 YESDEX',id:12,lane:0},{d:'2026-11-22',t:'디오 3Q',id:9,lane:1},{d:'2026-12-01',t:'프리즘엑스',id:1,lane:0},{d:'2026-12-01',t:'KDX 기사',id:2,lane:1}];
+function $(s){return document.getElementById(s);}
+function stOf(k){return ST.filter(function(s){return s.k===k;})[0];}
+function pill(k){return '<span class="pill '+stOf(k).cls+'">'+k+'</span>';}
+function cnt(k){return IT.filter(function(i){return i.st===k;}).length;}
+function srcLinks(i){return i.src.length?i.src.map(function(s){return '<a href="#sources" data-src="'+s+'">'+s+'</a>';}).join(''):'<span style="color:var(--muted)">없음</span>';}
+
+/* navigation */
+var VIEWS=[['overview','개요','M3 12l9-9 9 9M5 10v10h14V10'],['compare','경쟁사 비교','M4 20V10M10 20V4M16 20v-7M22 20H2'],['items','전체 항목','M4 6h16M4 12h16M4 18h16'],['sources','출처·한계','M10 14l4-4M8 12l-2 2a3 3 0 004 4l2-2M16 12l2-2a3 3 0 00-4-4l-2 2']];
+$('nav').innerHTML=VIEWS.map(function(v){return '<button type="button" data-v="'+v[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+v[2]+'"/></svg>'+v[1]+'</button>';}).join('');
+function show(v){
+  if(!VIEWS.some(function(x){return x[0]===v;}))v='overview';
+  VIEWS.forEach(function(x){$('v-'+x[0]).hidden=x[0]!==v;});
+  Array.prototype.forEach.call($('nav').children,function(b){if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+}
+function go(v){if(location.hash.replace('#','')===v)show(v);else location.hash=v;}
+window.addEventListener('hashchange',function(){show(location.hash.replace('#',''));});
+$('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.v);});
+
+/* KPIs */
+var kp=[['k0','총 항목',IT.length,null],['k1','미확인','','미확인'],['k2','자료 못 찾음','','자료 못 찾음'],['k3','기간 밖 참고','','기간 밖 참고'],['k4','확인','','확인']];
+$('kpis').innerHTML=kp.map(function(k){var n=k[3]?cnt(k[3]):k[2];return '<button type="button" class="kpi '+k[0]+'" data-st="'+(k[3]||'')+'"><b>'+n+'</b><span>'+k[1]+'</span></button>';}).join('');
+$('kpis').addEventListener('click',function(e){var b=e.target.closest('.kpi');if(!b)return;fS=b.dataset.st||'전체';fC='전체';renderItems();go('items');});
+
+/* donut */
+(function(){
+  var r=15.9155,off=0,svg='',tot=IT.length;
+  svg+='<circle cx="21" cy="21" r="'+r+'" style="stroke:var(--line);cursor:default" />';
+  ST.forEach(function(s){var n=cnt(s.k);if(!n)return;var len=n/tot*100;
+    svg+='<circle data-st="'+s.k+'" tabindex="0" role="button" aria-label="'+s.k+' '+n+'개" cx="21" cy="21" r="'+r+'" stroke="var('+s.v+')" stroke-dasharray="'+(len-0.6)+' '+(100-len+0.6)+'" stroke-dashoffset="'+(25-off)+'"></circle>';off+=len;});
+  svg+='<text x="21" y="22.5" font-size="8" font-weight="700">'+tot+'</text><text x="21" y="27.5" font-size="2.8" style="fill:var(--muted)">전체 항목</text>';
+  $('donut').innerHTML=svg;
+  $('legend').innerHTML=ST.map(function(s){var n=cnt(s.k);return '<button type="button" data-st="'+s.k+'" class="'+(n?'':'zero')+'"><i style="background:var('+s.v+')"></i>'+s.k+'<em>'+n+'</em></button>';}).join('');
+  function pick(e){var t=e.target.closest('[data-st]');if(!t)return;fS=t.dataset.st;fC='전체';renderItems();go('items');}
+  $('donut').addEventListener('click',pick);$('legend').addEventListener('click',pick);
+  $('donut').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e);}});
+  $('legend').addEventListener('mouseover',function(e){var t=e.target.closest('[data-st]');Array.prototype.forEach.call($('donut').querySelectorAll('circle[data-st]'),function(c){c.classList.toggle('on',!!t&&c.dataset.st===t.dataset.st);});});
+  $('legend').addEventListener('mouseleave',function(){Array.prototype.forEach.call($('donut').querySelectorAll('circle'),function(c){c.classList.remove('on');});});
+})();
+
+/* timeline */
+(function(){
+  var t0=Date.parse('2026-11-06'),t1=Date.parse('2026-12-16'),W=900,L=30,R=870;
+  function x(d){return L+(Date.parse(d)-t0)/(t1-t0)*(R-L);}
+  var s='<svg viewBox="0 0 900 250" role="img" aria-label="보도 시점 타임라인">';
+  s+='<rect x="'+x('2026-11-25')+'" y="14" width="'+(x('2026-12-03')-x('2026-11-25'))+'" height="196" rx="6" fill="var(--accent)" opacity=".14"/>';
+  s+='<text x="'+(x('2026-11-25')+4)+'" y="28" style="fill:var(--accent);font-weight:700">조사 기간</text>';
+  s+='<line x1="'+L+'" x2="'+R+'" y1="120" y2="120" stroke="var(--line)" stroke-width="2"/>';
+  ['2026-11-09','2026-11-16','2026-11-23','2026-11-30','2026-12-07','2026-12-14'].forEach(function(d){
+    s+='<line x1="'+x(d)+'" x2="'+x(d)+'" y1="116" y2="124" stroke="var(--muted)"/><text x="'+x(d)+'" y="142" text-anchor="middle">'+d.slice(5).replace('-','/')+'</text>';});
+  s+='<rect x="'+x('2026-12-11')+'" y="98" width="'+(x('2026-12-14')-x('2026-12-11'))+'" height="14" rx="4" fill="var(--s-out)" class="ev" data-id="2" tabindex="0" role="button" aria-label="KDX 2026 행사 12월 11일~13일"/>';
+  s+='<text x="'+(x('2026-12-12')+8)+'" y="92" text-anchor="middle">KDX 행사 12/11~13</text>';
+  EV.forEach(function(e){
+    var it=IT[e.id-1],inw=it.scope==='in',col=inw?'var(--accent)':'var(--s-out)';
+    var cx=x(e.d)+(e.id===2&&e.d==='2026-12-01'?10:(e.id===1?-10:0)),cy=e.lane?172:84;
+    s+='<g class="ev" data-id="'+e.id+'" tabindex="0" role="button" aria-label="'+e.t+' '+e.d+'"><line x1="'+cx+'" x2="'+cx+'" y1="'+Math.min(cy,120)+'" y2="'+Math.max(cy,120)+'" stroke="'+col+'" stroke-width="1.5"/><circle cx="'+cx+'" cy="'+cy+'" r="7" fill="'+col+'"/><text x="'+cx+'" y="'+(cy+(e.lane?24:-14))+'" text-anchor="middle" style="fill:var(--fg)">'+e.t+'</text></g>';
+  });
+  s+='<circle cx="40" cy="238" r="5" fill="var(--accent)"/><text x="50" y="242">기간 내 신규</text><circle cx="150" cy="238" r="5" fill="var(--s-out)"/><text x="160" y="242">기간 밖 참고</text></svg>';
+  $('tl').innerHTML=s;
+  function pick(e){var g=e.target.closest('[data-id]');if(g)openDetail(+g.dataset.id);}
+  $('tl').addEventListener('click',pick);
+  $('tl').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e);}});
+})();
+
+/* new cards */
+$('newcards').innerHTML=IT.filter(function(i){return i.scope==='in';}).map(function(i){
+  return '<button type="button" class="ncard" data-id="'+i.id+'"><div><span class="pill new">신규</span> '+pill(i.st)+'</div><h3>'+i.co+' · '+i.item+'</h3><p>'+i.val+'</p><p>기준일 '+i.date+' · 출처 '+i.src.join(', ')+'</p></button>';}).join('');
+$('newcards').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)openDetail(+b.dataset.id);});
+
+/* compare */
+var D={q3:{rev:{d:783,o:383,dy:'+0.1%',oy:'-8%'},op:{d:159,o:21,dy:'+27.6%',oy:'-50%'}},cum:{rev:{d:2390,o:1246,dy:'+0.7%',oy:'+6.2%'},op:{d:465,o:106,dy:'+23.6%',oy:'+22.3%'}}};
+var per='q3',met='rev';
+function fmt(n){return n.toLocaleString('ko-KR');}
+function drawBars(){
+  var v=D[per][met],mx=Math.max(v.d,v.o);
+  var rows=[['덴티움',v.d,'--c-dentium',v.dy,'W3, W4'],['디오',v.o,'--c-dio',v.oy,(per==='q3'?'W5':'W6')]];
+  $('bars').innerHTML=rows.map(function(r){return '<button type="button" class="bar" data-r="'+r[0]+'|'+r[1]+'|'+r[3]+'|'+r[4]+'"><span>'+r[0]+'</span><span class="track"><span class="fill" style="width:'+(r[1]/mx*100).toFixed(1)+'%;background:var('+r[2]+')"></span></span><b>'+fmt(r[1])+'억</b></button>';}).join('');
+  $('readout').textContent='막대에 마우스를 올리거나 선택하면 값이 표시됩니다.';
+}
+function seg(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;Array.prototype.forEach.call($(id).children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});fn(b.dataset.v);drawBars();});}
+seg('segP',function(v){per=v;});seg('segM',function(v){met=v;});
+function ro(e){var b=e.target.closest('.bar');if(!b)return;var p=b.dataset.r.split('|');$('readout').textContent=p[0]+' · '+(per==='q3'?'3분기':'1~3분기 누적')+' '+(met==='rev'?'매출':'영업이익')+' '+fmt(+p[1])+'억 원 (전년 동기 '+p[2]+') · 출처 '+p[3]+' · 기간 밖 참고';}
+$('bars').addEventListener('mouseover',ro);$('bars').addEventListener('focusin',ro);$('bars').addEventListener('click',ro);
+drawBars();
+var G=[['덴티움 3분기 매출',0.1,'--c-dentium'],['덴티움 3분기 영업이익',27.6,'--c-dentium'],['덴티움 누적 매출',0.7,'--c-dentium'],['덴티움 누적 영업이익',23.6,'--c-dentium'],['디오 3분기 매출',-8,'--c-dio'],['디오 3분기 영업이익',-50,'--c-dio'],['디오 3분기 중국 매출',-34,'--c-dio'],['디오 누적 매출',6.2,'--c-dio'],['디오 누적 영업이익',22.3,'--c-dio']];
+(function(){var lo=-55,hi=35,span=hi-lo,z=(0-lo)/span*100;
+  $('growth').innerHTML=G.map(function(g){var v=g[1],w=Math.abs(v)/span*100,l=v>=0?z:z-w;
+    return '<button type="button" class="gr" tabindex="0" aria-label="'+g[0]+' '+v+'%"><span>'+g[0]+'</span><span class="track"><span class="zero" style="left:'+z+'%"></span><span class="fill" style="left:'+l+'%;width:'+Math.max(w,0.8)+'%;background:var('+g[2]+')"></span></span><b>'+(v>0?'+':'')+v+'%</b></button>';}).join('');})();
+
+/* items */
+var fS='전체',fC='전체';
+var COS=['전체','오스템','덴티움','디오','메가젠','시장·제도'];
+function coMatch(i,c){if(c==='전체')return true;if(c==='시장·제도')return i.co==='시장'||i.co==='제도';return i.co.indexOf(c)>-1;}
+function chips(){
+  $('chipsS').innerHTML=['전체'].concat(ST.map(function(s){return s.k;})).map(function(k){var n=k==='전체'?IT.length:cnt(k);return '<button type="button" class="chip" data-s="'+k+'" aria-pressed="'+(fS===k)+'">'+k+' '+n+'</button>';}).join('');
+  $('chipsC').innerHTML=COS.map(function(k){return '<button type="button" class="chip" data-c="'+k+'" aria-pressed="'+(fC===k)+'">'+k+'</button>';}).join('');
+}
+function renderItems(){
+  chips();var q=$('q').value.trim().toLowerCase();
+  var rows=IT.filter(function(i){return (fS==='전체'||i.st===fS)&&coMatch(i,fC)&&(!q||(i.co+i.item+i.val).toLowerCase().indexOf(q)>-1);});
+  $('tb').innerHTML=rows.map(function(i){return '<tr tabindex="0" data-id="'+i.id+'"><td class="num">'+i.id+'</td><td>'+i.co+'<br><small style="color:var(--muted)">'+SCOPE[i.scope]+'</small></td><td>'+i.item+'</td><td class="num">'+i.date+'</td><td>'+pill(i.st)+'</td><td class="srcs">'+srcLinks(i)+'</td></tr>';}).join('');
+  $('none').hidden=rows.length>0;
+}
+$('chipsS').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(b){fS=b.dataset.s;renderItems();}});
+$('chipsC').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b){fC=b.dataset.c;renderItems();}});
+$('q').addEventListener('input',renderItems);
+$('tb').addEventListener('click',function(e){if(e.target.closest('a'))return;var r=e.target.closest('tr');if(r)openDetail(+r.dataset.id);});
+$('tb').addEventListener('keydown',function(e){if(e.key==='Enter'){var r=e.target.closest('tr');if(r)openDetail(+r.dataset.id);}});
+$('tb').addEventListener('click',function(e){var a=e.target.closest('a[data-src]');if(a){e.preventDefault();e.stopPropagation();openSrc(a.dataset.src);}},true);
+
+/* sources */
+$('srcs').innerHTML=SRC.map(function(s){return '<div class="src" id="src-'+s[0]+'"><b>'+s[0]+'</b><div><div>'+s[1]+'</div><a href="'+s[2]+'" target="_blank" rel="noopener">'+s[2]+'</a></div><small>기준일 '+s[3]+'<br>확인일 2026-12-02</small></div>';}).join('');
+function openSrc(id){go('sources');setTimeout(function(){var el=$('src-'+id);if(el){el.scrollIntoView({block:'center'});el.style.background='var(--s-un-bg)';setTimeout(function(){el.style.background='';},1600);}},60);}
+
+/* detail */
+var lastFocus=null;
+function openDetail(id){
+  var i=IT[id-1];lastFocus=document.activeElement;
+  var src=i.src.length?i.src.map(function(s){var m=SRCMAP[s];return '<div><b>'+s+'</b> <a href="'+m[2]+'" target="_blank" rel="noopener">'+m[1]+'</a><br><small style="color:var(--muted)">기준일 '+m[3]+' · 확인일 2026-12-02</small></div>';}).join(''):'<span style="color:var(--muted)">출처 없음 (검색으로 찾지 못함)</span>';
+  $('panel').innerHTML='<button class="close" type="button" id="cl">닫기</button><div>'+(i.scope==='in'?'<span class="pill new">신규</span> ':'')+pill(i.st)+'</div><h3 id="pt">'+i.co+' · '+i.item+'</h3><dl><dt>값</dt><dd>'+i.val+'</dd><dt>기준일</dt><dd>'+i.date+'</dd><dt>구분</dt><dd>'+SCOPE[i.scope]+'</dd><dt>지난주 대비</dt><dd>'+i.wk+'</dd><dt>출처</dt><dd>'+src+'</dd><dt>비고</dt><dd>'+i.note+'</dd></dl>';
+  $('ov').hidden=false;$('cl').focus();$('cl').addEventListener('click',closeDetail);
+}
+function closeDetail(){$('ov').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+$('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeDetail();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)closeDetail();});
+
+/* theme */
+var root=document.documentElement;
+try{var sv=localStorage.getItem('imp-theme');if(sv)root.setAttribute('data-theme',sv);}catch(e){}
+$('theme').addEventListener('click',function(){
+  var cur=root.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem('imp-theme',nx);}catch(e){}
+});
+renderItems();show(location.hash.replace('#',''));
+})();
+</script>
+
+</body>
+</html>
