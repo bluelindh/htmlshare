@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덴탈 기업 SNS 콘텐츠 운영 지표 대시보드 (2026-12-02)</title>
+<style>
+:root{color-scheme:light;--bg:#f9f9f9;--sf:#fff;--tx:#191919;--tx2:#666;--gr:#e7e7e7;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#6a4ce2;--hl:#fff3d6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0b0b;--sf:#191919;--tx:#efefef;--tx2:#9c9c9c;--gr:#303030;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#9887ef;--hl:#3a3010}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px 48px}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--tx2);font-size:12px;margin-bottom:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--gr);border-radius:10px;padding:14px}.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--tx2);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button,select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--gr);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--tx);color:var(--sf);border-color:var(--tx)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.g2{grid-template-columns:1fr}}
+h2{font-size:14px;margin:0 0 2px}.cap{color:var(--tx2);font-size:12px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;margin:7px 0}.row .n{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{height:16px;display:flex;gap:2px}.seg{height:16px;border-radius:0 4px 4px 0;min-width:2px}.seg:first-child{border-radius:0 4px 4px 0}
+.val{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--tx2);margin:4px 0 8px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px 8px;border-bottom:1px solid var(--gr);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--tx2);font-weight:600;cursor:pointer;white-space:nowrap}
+.ins li{margin:4px 0}.warn{background:var(--hl);border-radius:8px;padding:8px 12px;font-size:12px;margin-top:12px}
+#tip{position:fixed;pointer-events:none;background:var(--tx);color:var(--sf);padding:6px 10px;border-radius:6px;font-size:12px;display:none;max-width:260px;z-index:9}
+.tag{font-size:11px;color:var(--tx2);border:1px solid var(--gr);border-radius:4px;padding:0 5px;margin-left:4px}
+</style></head><body><div class="w">
+<h1>덴탈 기업 SNS 콘텐츠 운영 지표 대시보드</h1>
+<div class="sub">경쟁사 공식 계정 · Instagram / Facebook / LinkedIn · 기준일 2026-12-02 · 자사 제외 · 각 플랫폼 공개 화면 직접 열람(독립 2곳 교차확인 전, 전 항목 「미확인」)</div>
+<div class="kpi" id="kpi"></div>
+<div class="bar" id="tabs"></div>
+<div class="bar"><span class="cap" style="margin:0">지역</span><span id="reg"></span><span class="cap" style="margin:0 0 0 12px">정렬</span><select id="srt"></select></div>
+<div id="main"></div>
+<div class="card" style="margin-top:12px"><h2>핵심 발견 (사실 + AI 해석 구분)</h2><ul class="ins" id="ins"></ul></div>
+<div class="warn">한계: Instagram은 비로그인 화면의 최근 12개 게시물(고정 제외)이라 좋아요 일부는 비공개/미표시, 팔로워는 만 단위 반올림. LinkedIn 유형은 화면 요소 기반 근사, Align·Dentsply·Nobel은 최근 4~6개월분만 적재. Facebook은 팔로워·최신 게시만 확인. 수치는 공개 화면 기준이며 내부 도구 값과 다를 수 있습니다.</div>
+</div><div id="tip"></div>
+<script>
+const IG=[
+{n:"Nobel Biocare",r:"글로벌",f:34000,own:8,days:12,mix:{릴스:6,카루셀:2,사진:0},likes:64,cm:9.9,collab:3,note:"자체 8건+협업 3건. 12/1 티켓 증정 이벤트 릴스가 161·댓글 69로 최고"},
+{n:"Invisalign",r:"글로벌",f:497000,own:7,days:13,mix:{릴스:4,카루셀:0,사진:3},likes:87,cm:2.6,collab:2,note:"자체 7건+인플루언서 협업 2건. 좋아요 일부 미표시. 스포츠(NCAA) 연계 릴스"},
+{n:"Align Technology",r:"글로벌",f:39000,own:9,days:16,mix:{릴스:2,카루셀:3,사진:4},likes:118,cm:2.0,collab:2,note:"학술·수상·전시 B2B 위주. 임원 수상 카루셀이 526으로 최고"},
+{n:"Dentsply Sirona",r:"글로벌",f:84000,own:12,days:27,mix:{릴스:3,카루셀:7,사진:2},likes:62.8,cm:1.1,collab:0,note:"제품 업데이트(DS Core)·교육 카루셀 중심"},
+{n:"덴티스",r:"국내",f:10000,own:12,days:19,mix:{릴스:2,카루셀:4,사진:6},likes:29.1,cm:0.5,collab:0,note:"AXEL 제품·해외 심포지엄 안내. 11/15 하루 4건 몰아 게시"},
+{n:"디오임플란트",r:"국내",f:5348,own:12,days:42,mix:{릴스:4,카루셀:8,사진:0},likes:116.7,cm:110.7,collab:0,note:"월간 '디오일 이벤트'(댓글 참여형) 2건이 좋아요 474·692, 댓글 543·780. 나머지 10건 좋아요 평균 약 23"},
+{n:"Straumann Group",r:"글로벌",f:22000,own:0,days:0,mix:{릴스:0,카루셀:0,사진:0},likes:0,cm:0,collab:0,note:"최신 게시 2023-09-21 (Facebook도 동일) — 활동 중단으로 보임"}];
+const LI=[
+{n:"Dentsply Sirona",r:"글로벌",f:419000,d30:20,d90:42,mix:{영상:37,이미지:42,문서:21},rx:44,cm:1},
+{n:"Align Technology",r:"글로벌",f:358000,d30:17,d90:47,mix:{영상:32,이미지:67,문서:1},rx:109,cm:3},
+{n:"Straumann Group",r:"글로벌",f:234708,d30:3,d90:3,mix:{영상:5,이미지:95,문서:0},rx:367,cm:12},
+{n:"Nobel Biocare",r:"글로벌",f:141000,d30:16,d90:60,mix:{영상:36,이미지:30,문서:34},rx:36,cm:2}];
+const FB=[{n:"Dentsply Sirona",f:590000,last:"2026-12-01",fmt:"릴스"},{n:"Invisalign",f:410000,last:"2026-11-26",fmt:"-"},{n:"Nobel Biocare",f:110000,last:"2026-11-28",fmt:"-"},{n:"Straumann Group",f:12000,last:"2023-09-21",fmt:"텍스트+이미지"}];
+const C={릴스:"var(--s1)",카루셀:"var(--s2)",사진:"var(--s3)",영상:"var(--s1)",이미지:"var(--s2)",문서:"var(--s3)"};
+const $=s=>document.querySelector(s),fmt=n=>n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,"")+"만":n.toLocaleString();
+let tab="IG",reg="전체",key="f";
+const SORT={IG:{f:"팔로워",w:"주당 게시 수",likes:"게시물당 평균 좋아요",er:"참여율(좋아요+댓글/팔로워)"},LI:{f:"팔로워",d90:"최근 90일 게시 수",rx:"게시물당 평균 반응"},FB:{f:"팔로워"}};
+IG.forEach(a=>{a.w=a.own?+(a.own/a.days*7).toFixed(1):0;a.er=a.f&&a.own?+((a.likes+a.cm)/a.f*100).toFixed(2):0});
+LI.forEach(a=>a.w=+(a.d90/90*7).toFixed(1));
+const tip=$("#tip");function T(e,h){tip.innerHTML=h;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px"}
+document.addEventListener("mousemove",e=>{if(tip.style.display=="block"){tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px"}});
+function bars(list,val,unit,color,tipf){const mx=Math.max(...list.map(val),1);return list.map(a=>`<div class="row" data-t="${tipf(a).replace(/"/g,'&quot;')}"><div class="n">${a.n}</div><div class="trk"><div class="seg" style="width:${val(a)/mx*100}%;background:${color}"></div></div><div class="val">${unit(val(a))}</div></div>`).join("")}
+function mixrows(list,mix,tipf){return list.map(a=>{const m=mix(a),t=Object.values(m).reduce((x,y)=>x+y,0);return `<div class="row" data-t="${tipf(a).replace(/"/g,'&quot;')}"><div class="n">${a.n}</div><div class="trk">${t?Object.entries(m).filter(x=>x[1]).map(([k,v])=>`<div class="seg" style="width:${v/t*100}%;background:${C[k]}"></div>`).join(""):'<span class="cap" style="margin:0">게시 없음</span>'}</div><div class="val">${t?Object.entries(m).filter(x=>x[1]).map(([k,v])=>Math.round(v/t*100)+"%").join("/"):"-"}</div></div>`}).join("")}
+const lg=ks=>`<div class="lg">${ks.map(k=>`<span><i style="background:${C[k]}"></i>${k}</span>`).join("")}</div>`;
+function render(){
+ const f=a=>reg=="전체"||a.r==reg;
+ $("#srt").innerHTML=Object.entries(SORT[tab]).map(([k,v])=>`<option value="${k}" ${k==key?"selected":""}>${v}</option>`).join("");
+ if(!SORT[tab][key]){key="f"}
+ let h="";
+ if(tab=="IG"){const L=IG.filter(f).sort((a,b)=>b[key]-a[key]);
+  h=`<div class="g2"><div class="card"><h2>콘텐츠 유형 구성</h2><div class="cap">최근 자체 게시물 기준 · 마우스를 올리면 상세</div>${lg(["릴스","카루셀","사진"])}${mixrows(L,a=>a.mix,a=>`<b>${a.n}</b><br>자체 ${a.own}건 / ${a.days}일${a.collab?`<br>협업 ${a.collab}건 별도`:""}<br>릴스 ${a.mix.릴스} · 카루셀 ${a.mix.카루셀} · 사진 ${a.mix.사진}<br>${a.note}`)}</div>
+  <div class="card"><h2>배포 빈도 (주당 게시 수)</h2><div class="cap">자체 게시 ÷ 관측 일수 × 7</div>${bars(L,a=>a.w,v=>v?v+"건/주":"중단","var(--s1)",a=>`<b>${a.n}</b><br>${a.own}건 / ${a.days}일<br>${a.note}`)}</div>
+  <div class="card"><h2>게시물당 평균 좋아요</h2><div class="cap">좋아요 미표시 게시물 제외</div>${bars(L,a=>a.likes,v=>v.toLocaleString(),"var(--s2)",a=>`<b>${a.n}</b> 좋아요 ${a.likes} · 댓글 ${a.cm}<br>${a.note}`)}</div>
+  <div class="card"><h2>팔로워</h2><div class="cap">만 단위 반올림</div>${bars(L,a=>a.f,v=>fmt(v),"var(--s4)",a=>`<b>${a.n}</b> ${a.f.toLocaleString()}명`)}</div></div>
+  <div class="card" style="margin-top:12px"><h2>참여율 (좋아요+댓글 ÷ 팔로워)</h2><div class="cap">디오의 높은 값은 댓글 참여형 이벤트 2건 영향</div>${bars(L.filter(a=>a.own),a=>a.er,v=>v+"%","var(--s3)",a=>`<b>${a.n}</b><br>${a.note}`)}</div>`}
+ if(tab=="LI"){const L=LI.filter(f).sort((a,b)=>b[key=="f"||SORT.LI[key]?key:"f"]-a[key=="f"||SORT.LI[key]?key:"f"]);
+  h=`<div class="g2"><div class="card"><h2>콘텐츠 유형 구성</h2><div class="cap">표본 73~75건(Straumann 1년 22건) · 화면 요소 기반 근사</div>${lg(["영상","이미지","문서"])}${mixrows(L,a=>a.mix,a=>`<b>${a.n}</b><br>영상 ${a.mix.영상}% · 이미지 ${a.mix.이미지}% · 문서 ${a.mix.문서}%`)}</div>
+  <div class="card"><h2>최근 90일 게시 수</h2><div class="cap">30일: 괄호 · 주당 = 90일÷12.9</div>${bars(L,a=>a.d90,v=>v+"건","var(--s1)",a=>`<b>${a.n}</b><br>30일 ${a.d30}건 · 90일 ${a.d90}건 · 주 ${a.w}건`)}</div>
+  <div class="card"><h2>게시물당 평균 반응</h2><div class="cap">Straumann 180일 / Align 약130일 / 나머지 90일 — 기간 상이</div>${bars(L,a=>a.rx,v=>v,"var(--s2)",a=>`<b>${a.n}</b> 반응 ${a.rx} · 댓글 ${a.cm}`)}</div>
+  <div class="card"><h2>팔로워</h2>${bars(L,a=>a.f,v=>fmt(v),"var(--s4)",a=>`<b>${a.n}</b> ${a.f.toLocaleString()}명`)}</div></div>`}
+ if(tab=="FB"){h=`<div class="card"><h2>Facebook 공개 화면 확인값</h2><div class="cap">비로그인 화면은 팔로워와 최신 게시만 노출 — 개수·유형·빈도는 확인 불가</div><table><tr><th>계정</th><th>팔로워</th><th>최신 게시</th><th>형식</th></tr>${FB.map(a=>`<tr><td>${a.n}</td><td>${a.f.toLocaleString()}</td><td>${a.last}</td><td>${a.fmt}</td></tr>`).join("")}</table></div>`}
+ $("#main").innerHTML=h;
+ document.querySelectorAll("[data-t]").forEach(e=>{e.onmousemove=ev=>T(ev,e.dataset.t);e.onmouseleave=()=>tip.style.display="none"})}
+$("#tabs").innerHTML=[["IG","Instagram"],["LI","LinkedIn"],["FB","Facebook"]].map(([k,v])=>`<button data-k="${k}" class="${k==tab?"on":""}">${v}</button>`).join("");
+$("#tabs").onclick=e=>{if(!e.target.dataset.k)return;tab=e.target.dataset.k;key="f";document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k==tab));render()};
+$("#reg").innerHTML=["전체","글로벌","국내"].map(v=>`<button data-r="${v}" class="${v==reg?"on":""}">${v}</button>`).join(" ");
+$("#reg").onclick=e=>{if(!e.target.dataset.r)return;reg=e.target.dataset.r;document.querySelectorAll("#reg button").forEach(b=>b.classList.toggle("on",b.dataset.r==reg));render()};
+$("#srt").onchange=e=>{key=e.target.value;render()};
+$("#kpi").innerHTML=[["Nobel Biocare 주 4.7건","Instagram 최다 배포 · 릴스 75%","var(--s1)"],["Dentsply LinkedIn 90일 42건","영상 37% · 이미지 42% · 문서 21%","var(--s2)"],["Nobel LinkedIn 90일 60건","최다 · 문서(캐러셀) 34%","var(--s3)"],["Straumann Group IG·FB","마지막 게시 2023-09-21","var(--s4)"]].map(([a,b,c])=>`<div class="card kpi" style="border-left:4px solid ${c}"><div class="l">${b}</div><div class="v" style="font-size:18px">${a}</div></div>`).join("");
+$("#ins").innerHTML=[
+"<b>사실</b> Instagram 최근 게시 중 릴스 비중은 Invisalign 57%·Nobel Biocare 75%로 높고, Dentsply Sirona(58% 카루셀)와 디오(67% 카루셀)는 카루셀 중심입니다.",
+"<b>사실</b> 글로벌 B2B사(Align·Dentsply·Nobel) Instagram은 학술·제품 업데이트·교육 콘텐츠, Invisalign은 소비자 대상 스포츠·인플루언서 협업 콘텐츠입니다.",
+"<b>사실</b> 디오의 좋아요·댓글 급증은 '디오일 이벤트'(댓글 참여형) 2건에 집중되고, 일반 게시물은 좋아요 평균 약 23·댓글 거의 0입니다.",
+"<b>사실</b> LinkedIn은 Nobel(문서 34%)·Dentsply(문서 21%)가 문서(캐러셀)형을 활용하고, Align·Straumann은 이미지 중심입니다.",
+"<b>해석(한계 있음)</b> 참여형 이벤트가 소규모 계정의 반응을 크게 끌어올리는 것으로 보이나, 표본이 2건이라 일반화는 어렵습니다. 계정 규모가 달라 참여율 직접 비교도 조심해야 합니다."].map(x=>`<li>${x}</li>`).join("");
+render();
+</script></body></html>
